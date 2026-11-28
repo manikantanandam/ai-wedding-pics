@@ -1,0 +1,73 @@
+# Big model weights are NOT stored in this repo (see plan: Model & weight storage strategy).
+# This file is the source of truth for what to download; scripts/fetch_models.py reads it
+# and pulls straight from Hugging Face into the Kaggle/Lightning environment, then everything
+# gets cached as a Kaggle Dataset so future sessions skip the download entirely.
+#
+# Each entry:
+#   name: short id referenced by workflows/configs
+#   repo_id: Hugging Face repo id
+#   filename: file within that repo
+#   revision: pinned commit/tag (never "main") for reproducibility
+#   sha256: checksum to verify the download
+#   dest: where fetch_models.py should place it relative to the ComfyUI models/ dir
+
+models:
+  - name: sdxl_base
+    repo_id: stabilityai/stable-diffusion-xl-base-1.0
+    filename: sd_xl_base_1.0.safetensors
+    revision: main   # TODO: pin to a specific commit SHA once verified
+    sha256: null     # TODO: fill in after first verified download
+    dest: checkpoints/
+
+  - name: instantid_ip_adapter
+    repo_id: InstantX/InstantID
+    filename: ip-adapter.bin
+    revision: main   # TODO: pin
+    sha256: null
+    dest: instantid/
+
+  - name: instantid_controlnet
+    repo_id: InstantX/InstantID
+    filename: ControlNetModel/diffusion_pytorch_model.safetensors
+    revision: main   # TODO: pin
+    sha256: null
+    dest: controlnet/instantid/
+    note: also grab ControlNetModel/config.json from the same repo path
+
+  - name: instantid_antelopev2
+    repo_id: kidyu/antelopev2-for-InstantID-ComfyUI   # third-party mirror — insightface's own antelopev2 link is frequently dead; verify this still serves the real files before trusting it
+    filename: antelopev2.zip
+    revision: main
+    sha256: null
+    dest: insightface/models/antelopev2/   # unzip in place; ComfyUI_InstantID expects this exact folder name
+
+  - name: reactor_inswapper
+    repo_id: fofr/comfyui
+    filename: insightface/inswapper_128.onnx
+    revision: 45ddc648a668b0134d4db43e1ab59351fe17d3ae
+    sha256: null
+    dest: insightface/
+    note: "DeepInsight/insightface weights — non-commercial research license, fine for a personal album, flag before any commercial use"
+
+  - name: reactor_buffalo_l
+    repo_id: Gourieff/ReActor   # ReActor project's own asset dataset
+    filename: buffalo_l.zip
+    revision: main   # TODO: pin
+    sha256: null
+    dest: insightface/models/buffalo_l/   # unzip in place
+
+  - name: facedetailer_face_bbox
+    repo_id: fofr/comfyui
+    filename: ultralytics/bbox/face_yolov8m.pt
+    revision: main   # TODO: pin
+    sha256: null
+    dest: ultralytics/bbox/
+    note: requires the separate ComfyUI-Impact-Subpack custom node (UltralyticsDetectorProvider) alongside Impact-Pack
+
+  - name: controlnet_openpose_sdxl   # optional — only needed if a config sets pose_ref
+    repo_id: thibaud/controlnet-openpose-sdxl-1.0
+    filename: OpenPoseXL2.safetensors
+    revision: main   # TODO: pin
+    sha256: null
+    dest: controlnet/
+    optional: true

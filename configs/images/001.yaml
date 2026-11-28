@@ -1,0 +1,25 @@
+# Sample image config — one file like this per album image.
+id: "001"
+theme: "fantasy castle ballroom, golden hour"
+prompt: "epic fantasy palace ballroom, cinematic lighting, couple in regal attire, ultra detailed, 8k"
+negative_prompt: "deformed, extra limbs, blurry face, bad anatomy"
+base_checkpoint: "sdxl_base_1.0"
+
+face_refs:
+  bride: "source_photos/bride_face_01.jpg"
+  groom: "source_photos/groom_face_01.jpg"
+
+loras:
+  bride: "loras/bride_v1.safetensors"
+  groom: "loras/groom_v1.safetensors"
+
+pose_ref: null   # optional: path to a raw photo to drive ControlNet pose
+
+instantid_weight: 0.8
+reactor_enabled: true
+facedetailer_denoise: 0.35
+resolution: [1024, 1536]
+seed: 12345
+
+mode: "draft"       # draft | final
+status: "pending"   # pending | approved | needs_rework
