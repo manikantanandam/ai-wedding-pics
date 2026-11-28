@@ -5,9 +5,8 @@ Photoshop templates. Every album image is generated individually from its own
 config, with the actual bride/groom faces exactly matched into fantasy/stylized
 scenes — not generic AI art.
 
-Full design rationale lives in the original plan:
-`~/.claude/plans/lets-work-on-ideation-curious-chipmunk.md` (local to the machine
-that planned this, not part of this repo).
+Full design rationale, research findings, and operational gotchas live in
+[`docs/architecture-plan.md`](docs/architecture-plan.md).
 
 GitHub: https://github.com/manikantanandam/ai-wedding-pics (private)
 
