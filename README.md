@@ -1,0 +1,127 @@
+# AI Wedding Album Pipeline
+
+Self-built AI image generation for a wedding album, instead of a studio reusing
+Photoshop templates. Every album image is generated individually from its own
+config, with the actual bride/groom faces exactly matched into fantasy/stylized
+scenes — not generic AI art.
+
+Full design rationale lives in the original plan:
+`~/.claude/plans/lets-work-on-ideation-curious-chipmunk.md` (local to the machine
+that planned this, not part of this repo).
+
+GitHub: https://github.com/manikantanandam/ai-wedding-pics (private)
+
+## Approach
+
+- **Face fidelity (non-negotiable):** per-person SDXL LoRA (trained once) +
+  **InstantID** (identity-guided generation) + **ReActor** (final exact-match
+  face swap) + **FaceDetailer** (blends the swap into the scene).
+- **Tooling:** ComfyUI node-based workflows, not raw diffusers scripts.
+- **Per-image config:** one YAML file per album image (`configs/images/<id>.yaml`)
+  describing that image's prompt, face refs, LoRAs, weights, mode, status.
+- **Compute:** Kaggle (~30 GPU-hrs/week, T4x2) is primary; Lightning.ai for
+  interactive dev without burning Kaggle quota; Colab as opportunistic fallback.
+  GitHub Actions is **not** used for generation (its free runners have no GPU).
+- **Model storage:** big foundation weights (SDXL, InstantID, ReActor, etc.) are
+  **never committed to git** — GitHub Free's LFS caps files at 2GB and 10GiB/month
+  bandwidth, nowhere near enough. Instead `models/manifest.yaml` lists their
+  Hugging Face sources, `scripts/fetch_models.py` downloads them once, and the
+  resulting environment gets saved as a **Kaggle Dataset** for instant reuse in
+  future sessions. Only the small, self-trained LoRA files are small enough to
+  reasonably live in git.
+- **Avoiding wasted GPU time:** every config has a `mode` (`draft` = cheap/fast
+  for checking composition, `final` = full quality) and a `status`
+  (`pending`/`approved`/`needs_rework`). `scripts/run_batch.py` hashes each
+  config + its referenced files and skips anything unchanged or already
+  `approved`, and writes progress incrementally so a Kaggle session timeout
+  never loses more than the one in-flight image.
+
+## Repo layout
+
+```
+configs/images/<id>.yaml      one feature-flag file per album image
+source_photos/                hero face refs + raw pose refs
+source_photos/lora_training/  bride/, groom/ — per-person photo sets for LoRA training
+loras/                        trained bride/groom .safetensors (not yet produced)
+models/manifest.yaml          HF repo/filename/revision/sha256 for each big model (no binaries)
+workflows/                    ComfyUI workflow JSON (not yet produced — see Phase 2 below)
+scripts/                      fetch_models.py, comfy_client.py, run_batch.py
+notebooks/                    kaggle_bootstrap.ipynb
+outputs/                      generated images + manifest.json (gitignored)
+```
+
+## What's been done
+
+- Repo scaffolded and pushed to GitHub (private), as above.
+- `configs/images/001.yaml` — working sample of the per-image config schema.
+- `models/manifest.yaml` — real Hugging Face sources filled in for SDXL base,
+  InstantID (ip-adapter + ControlNetModel + antelopev2), ReActor
+  (inswapper_128.onnx + buffalo_l), FaceDetailer's face_yolov8m bbox model, and
+  an optional OpenPose ControlNet. `sha256` and most `revision` pins are still
+  `null`/`main` — **TODO after the first real download** (can't fabricate
+  checksums without downloading the files).
+- `scripts/fetch_models.py` — downloads manifest entries via `huggingface_hub`,
+  verifies sha256 when present, unzips archive entries. Written and
+  syntax-checked; **not yet run against real Hugging Face** (would pull
+  multi-GB files).
+- `scripts/comfy_client.py` — ComfyUI HTTP API client (queue/poll/download).
+- `scripts/run_batch.py` — batch runner with the hash/status skip-logic and
+  draft/final mode handling described above. Logic unit-tested in an isolated
+  venv (hash computation + all four pending/approved/changed/needs_rework
+  states); not yet run against a live ComfyUI instance.
+- `notebooks/kaggle_bootstrap.ipynb` — clones ComfyUI, installs the InstantID /
+  ReActor / Impact-Pack(+Subpack) custom nodes, runs `fetch_models.py`, starts
+  ComfyUI, and tunnels it out via `cloudflared` so the UI is reachable in a
+  browser. **Unverified end-to-end** — written from documented conventions, not
+  run on a real Kaggle session yet; custom-node install steps may need small
+  fixes once actually run.
+
+## What's pending
+
+- **Your bride/groom photos** — not yet copied into `source_photos/` /
+  `source_photos/lora_training/{bride,groom}/`.
+- **Phase 0 — LoRA training script.** Not written yet. Needs the photos above
+  to be useful; can be stubbed out earlier if wanted.
+- **Phase 2 — the live ComfyUI workflow graph.** Can't be hand-written blind;
+  has to be built and tested inside a running ComfyUI session, then exported
+  as `workflows/fantasy_scene.json`. This is the next real blocker.
+- **Running `fetch_models.py` for real** and filling in the `sha256`/`revision`
+  TODOs in the manifest once verified.
+- **Saving a Kaggle Dataset** of the installed environment so later sessions
+  skip reinstalling everything.
+- **Lightning.ai workspace** for iterating without spending Kaggle quota.
+- **Actually generating and reviewing album images** (depends on everything
+  above).
+
+## Next step-by-step actions
+
+1. Copy photos in:
+   - `source_photos/lora_training/bride/` and `.../groom/` — 15–30 clean,
+     varied-angle, well-lit face photos each.
+   - `source_photos/bride_face_01.jpg` / `groom_face_01.jpg` — one hero photo
+     each (already referenced by `configs/images/001.yaml`).
+2. Open a Kaggle notebook, enable **GPU + Internet** in its settings, and
+   open/upload `notebooks/kaggle_bootstrap.ipynb` (or just `git clone` this
+   repo from inside a fresh notebook).
+3. Run the notebook's cells in order through "Start ComfyUI" and the
+   `cloudflared` tunnel cell; open the printed `https://*.trycloudflare.com`
+   URL in a browser.
+4. In the ComfyUI UI, build the pipeline graph by hand: Load SDXL checkpoint →
+   prompt → InstantID (fed a hero face photo) → KSampler → VAE Decode →
+   ReActor → FaceDetailer → Save Image. Test-generate one image.
+5. Export it with ComfyUI's **Save (API Format)**, save as
+   `workflows/fantasy_scene.json` in this repo, commit it. If your node titles
+   differ from `Positive Prompt` / `Negative Prompt` / `KSampler` /
+   `InstantID Apply` / `FaceDetailer` / `Empty Latent Image` /
+   `ReActorFaceSwap`, update `NODE_FIELD_MAP` in `scripts/run_batch.py` to match.
+6. (parallel, once photos are in) Train the bride/groom LoRAs — script still
+   needs to be written; flag when you want that done.
+7. Run `python scripts/run_batch.py --comfy-url http://127.0.0.1:8188` from
+   inside the Kaggle session to generate `configs/images/001.yaml` in draft
+   mode, check the result, iterate, then flip it to `mode: final` and
+   `status: approved` once happy.
+8. Before the Kaggle session's ~9–12h cap: **Save Version → Output tab → New
+   Dataset**, so the next session can skip reinstalling (set
+   `CACHE_DATASET_PATH` in the notebook to point at it).
+9. Add more `configs/images/<id>.yaml` files for the rest of the album and
+   repeat step 7 per image.
