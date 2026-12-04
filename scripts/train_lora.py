@@ -18,6 +18,8 @@ TRAINER_URL = (
 )
 BASE_MODEL = "stabilityai/stable-diffusion-xl-base-1.0"  # diffusers format, downloaded to the HF cache
 VAE = "madebyollin/sdxl-vae-fp16-fix"  # stock SDXL VAE overflows in fp16
+DEFAULT_STEPS = {"bride": 1500, "groom": 1000}  # ~4s/step on a T4; groom has fewer photos
+FALLBACK_STEPS = 1500
 
 
 def fetch_trainer(dest: Path) -> Path:
@@ -38,6 +40,7 @@ def train_person(person: str, args: argparse.Namespace) -> None:
         sys.exit(f"no training images in {data_dir}, run scripts/prep_lora_photos.py first")
 
     work_dir = args.work / person
+    steps = args.steps or DEFAULT_STEPS.get(person, FALLBACK_STEPS)
     # The trainer opens every file in the data dir as an image, so stage only the .jpgs
     # (symlinks; the Kaggle dataset dir is read-only and also holds the caption .txt files).
     images = sorted(data_dir.glob("*.jpg"))
@@ -57,7 +60,7 @@ def train_person(person: str, args: argparse.Namespace) -> None:
         f"--output_dir={work_dir}",
         "--resolution=1024",
         "--train_batch_size=1",
-        "--gradient_accumulation_steps=4",
+        "--gradient_accumulation_steps=1",
         "--gradient_checkpointing",
         "--use_8bit_adam",
         "--mixed_precision=fp16",
@@ -65,12 +68,12 @@ def train_person(person: str, args: argparse.Namespace) -> None:
         f"--learning_rate={args.lr}",
         "--lr_scheduler=constant",
         "--lr_warmup_steps=0",
-        f"--max_train_steps={args.steps}",
+        f"--max_train_steps={steps}",
         f"--checkpointing_steps={args.checkpoint_every}",
         "--resume_from_checkpoint=latest",
         "--seed=42",
     ]
-    print(f"[{person}] training {args.steps} steps on {len(images)} images")
+    print(f"[{person}] training {steps} steps on {len(images)} images")
     subprocess.run(cmd, check=True)
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -86,7 +89,7 @@ def main() -> int:
     ap.add_argument("--work", type=Path, default=REPO_ROOT / "outputs" / "lora_runs",
                     help="checkpoints and the downloaded trainer script")
     ap.add_argument("--out", type=Path, default=REPO_ROOT / "loras")
-    ap.add_argument("--steps", type=int, default=2000, help="optimizer steps per person, independent of image count")
+    ap.add_argument("--steps", type=int, default=None, help="optimizer steps for every person (default: per-person DEFAULT_STEPS)")
     ap.add_argument("--rank", type=int, default=32)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--checkpoint-every", type=int, default=250)
