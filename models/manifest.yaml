@@ -77,12 +77,40 @@ models:
     dest: insightface/
     note: "DeepInsight/insightface weights — non-commercial research license, fine for a personal album, flag before any commercial use"
 
-  - name: reactor_buffalo_l
-    repo_id: Gourieff/ReActor   # ReActor project's own asset dataset
-    filename: buffalo_l.zip
-    revision: main   # TODO: pin
+  - name: reactor_buffalo_l_1k3d68
+    repo_id: public-data/insightface   # third-party mirror of insightface's buffalo_l; Gourieff/ReActor on HF returns 401/not found
+    filename: models/buffalo_l/1k3d68.onnx
+    revision: main
     sha256: null
-    dest: insightface/models/buffalo_l/   # unzip in place
+    dest: insightface/models/buffalo_l/   # filename's models/buffalo_l/ prefix is flattened by dest
+
+  - name: reactor_buffalo_l_2d106det
+    repo_id: public-data/insightface   # third-party mirror of insightface's buffalo_l; Gourieff/ReActor on HF returns 401/not found
+    filename: models/buffalo_l/2d106det.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/buffalo_l/   # filename's models/buffalo_l/ prefix is flattened by dest
+
+  - name: reactor_buffalo_l_det_10g
+    repo_id: public-data/insightface   # third-party mirror of insightface's buffalo_l; Gourieff/ReActor on HF returns 401/not found
+    filename: models/buffalo_l/det_10g.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/buffalo_l/   # filename's models/buffalo_l/ prefix is flattened by dest
+
+  - name: reactor_buffalo_l_genderage
+    repo_id: public-data/insightface   # third-party mirror of insightface's buffalo_l; Gourieff/ReActor on HF returns 401/not found
+    filename: models/buffalo_l/genderage.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/buffalo_l/   # filename's models/buffalo_l/ prefix is flattened by dest
+
+  - name: reactor_buffalo_l_w600k_r50
+    repo_id: public-data/insightface   # third-party mirror of insightface's buffalo_l; Gourieff/ReActor on HF returns 401/not found
+    filename: models/buffalo_l/w600k_r50.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/buffalo_l/   # filename's models/buffalo_l/ prefix is flattened by dest
 
   - name: facedetailer_face_bbox
     repo_id: fofr/comfyui
