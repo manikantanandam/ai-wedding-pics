@@ -34,12 +34,40 @@ models:
     dest: controlnet/instantid/
     note: also grab ControlNetModel/config.json from the same repo path
 
-  - name: instantid_antelopev2
-    repo_id: kidyu/antelopev2-for-InstantID-ComfyUI   # third-party mirror — insightface's own antelopev2 link is frequently dead; verify this still serves the real files before trusting it
-    filename: antelopev2.zip
+  - name: instantid_antelopev2_1k3d68
+    repo_id: DIAMONIK7777/antelopev2   # third-party mirror of insightface's antelopev2 (original links are dead); the earlier kidyu mirror 404'd
+    filename: 1k3d68.onnx
     revision: main
     sha256: null
-    dest: insightface/models/antelopev2/   # unzip in place; ComfyUI_InstantID expects this exact folder name
+    dest: insightface/models/antelopev2/   # ComfyUI_InstantID expects this exact folder name
+
+  - name: instantid_antelopev2_2d106det
+    repo_id: DIAMONIK7777/antelopev2   # third-party mirror of insightface's antelopev2 (original links are dead); the earlier kidyu mirror 404'd
+    filename: 2d106det.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/antelopev2/   # ComfyUI_InstantID expects this exact folder name
+
+  - name: instantid_antelopev2_genderage
+    repo_id: DIAMONIK7777/antelopev2   # third-party mirror of insightface's antelopev2 (original links are dead); the earlier kidyu mirror 404'd
+    filename: genderage.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/antelopev2/   # ComfyUI_InstantID expects this exact folder name
+
+  - name: instantid_antelopev2_glintr100
+    repo_id: DIAMONIK7777/antelopev2   # third-party mirror of insightface's antelopev2 (original links are dead); the earlier kidyu mirror 404'd
+    filename: glintr100.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/antelopev2/   # ComfyUI_InstantID expects this exact folder name
+
+  - name: instantid_antelopev2_scrfd_10g_bnkps
+    repo_id: DIAMONIK7777/antelopev2   # third-party mirror of insightface's antelopev2 (original links are dead); the earlier kidyu mirror 404'd
+    filename: scrfd_10g_bnkps.onnx
+    revision: main
+    sha256: null
+    dest: insightface/models/antelopev2/   # ComfyUI_InstantID expects this exact folder name
 
   - name: reactor_inswapper
     repo_id: fofr/comfyui
