@@ -38,12 +38,21 @@ def train_person(person: str, args: argparse.Namespace) -> None:
         sys.exit(f"no training images in {data_dir}, run scripts/prep_lora_photos.py first")
 
     work_dir = args.work / person
+    # The trainer opens every file in the data dir as an image, so stage only the .jpgs
+    # (symlinks; the Kaggle dataset dir is read-only and also holds the caption .txt files).
+    images = sorted(data_dir.glob("*.jpg"))
+    staged = args.work / "images" / person
+    staged.mkdir(parents=True, exist_ok=True)
+    for img in images:
+        link = staged / img.name
+        if not link.exists():
+            link.symlink_to(img.resolve())
     cmd = [
         sys.executable, "-m", "accelerate.commands.launch", "--num_processes=1", "--mixed_precision=fp16",
         str(fetch_trainer(args.work / "train_dreambooth_lora_sdxl.py")),
         f"--pretrained_model_name_or_path={BASE_MODEL}",
         f"--pretrained_vae_model_name_or_path={VAE}",
-        f"--instance_data_dir={data_dir}",
+        f"--instance_data_dir={staged}",
         "--instance_prompt=photo of sks_" + person,
         f"--output_dir={work_dir}",
         "--resolution=1024",
@@ -61,7 +70,7 @@ def train_person(person: str, args: argparse.Namespace) -> None:
         "--resume_from_checkpoint=latest",
         "--seed=42",
     ]
-    print(f"[{person}] training {args.steps} steps on {len(list(data_dir.glob('*.jpg')))} images")
+    print(f"[{person}] training {args.steps} steps on {len(images)} images")
     subprocess.run(cmd, check=True)
 
     args.out.mkdir(parents=True, exist_ok=True)
