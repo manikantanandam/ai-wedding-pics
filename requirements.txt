@@ -1,3 +1,13 @@
 pyyaml
 requests
 huggingface_hub
+insightface
+onnxruntime
+opencv-python-headless
+pillow
+numpy
+diffusers==0.31.0
+transformers
+accelerate
+peft
+bitsandbytes

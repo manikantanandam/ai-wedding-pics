@@ -8,3 +8,5 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+source_photos/lora_training/
+Training Faces/
