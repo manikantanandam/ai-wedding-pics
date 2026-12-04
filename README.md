@@ -57,13 +57,17 @@ outputs/                      generated images + manifest.json + lora_data/ (git
 - `models/manifest.yaml` — real Hugging Face sources filled in for SDXL base,
   InstantID (ip-adapter + ControlNetModel + antelopev2), ReActor
   (inswapper_128.onnx + buffalo_l), FaceDetailer's face_yolov8m bbox model, and
-  an optional OpenPose ControlNet. `sha256` and most `revision` pins are still
-  `null`/`main` — **TODO after the first real download** (can't fabricate
-  checksums without downloading the files).
+  an optional OpenPose ControlNet. **Verified on Kaggle (2026-12-04)**: every
+  non-optional source downloads. Two sources that were wrong when first written
+  were replaced with working third-party mirrors: antelopev2 now comes from
+  `DIAMONIK7777/antelopev2` and buffalo_l from `public-data/insightface`
+  (both as per-file `.onnx` entries). The optional OpenPose entry has not
+  been downloaded yet. `sha256` and most `revision` pins are still
+  `null`/`main` — **TODO** (warnings in the fetch output list each file).
 - `scripts/fetch_models.py` — downloads manifest entries via `huggingface_hub`,
   verifies sha256 when present, unzips archive entries. Written and
-  syntax-checked; **not yet run against real Hugging Face** (would pull
-  multi-GB files).
+  run on Kaggle against real Hugging Face (see manifest note above). It stops
+  at the first failed entry; `--skip-optional` skips OpenPose.
 - `scripts/comfy_client.py` — ComfyUI HTTP API client (queue/poll/download).
 - `scripts/run_batch.py` — batch runner with the hash/status skip-logic and
   draft/final mode handling described above. Logic unit-tested in an isolated
@@ -101,8 +105,8 @@ outputs/                      generated images + manifest.json + lora_data/ (git
 - **Phase 2 — the live ComfyUI workflow graph.** Can't be hand-written blind;
   has to be built and tested inside a running ComfyUI session, then exported
   as `workflows/fantasy_scene.json`. This is the next real blocker.
-- **Running `fetch_models.py` for real** and filling in the `sha256`/`revision`
-  TODOs in the manifest once verified.
+- **Filling in the manifest's `sha256`/`revision` pins** (sources are verified,
+  pins are not) and downloading the optional OpenPose model if needed.
 - **Saving a Kaggle Dataset** of the installed environment so later sessions
   skip reinstalling everything.
 - **Lightning.ai workspace** for iterating without spending Kaggle quota.
