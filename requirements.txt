@@ -6,7 +6,7 @@ onnxruntime
 opencv-python-headless
 pillow
 numpy
-diffusers==0.31.0
+diffusers
 transformers
 accelerate
 peft

@@ -12,9 +12,8 @@ import urllib.request
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DIFFUSERS_TAG = "v0.31.0"  # keep in sync with the diffusers version installed in the notebook
 TRAINER_URL = (
-    f"https://raw.githubusercontent.com/huggingface/diffusers/{DIFFUSERS_TAG}"
+    "https://raw.githubusercontent.com/huggingface/diffusers/v{version}"
     "/examples/dreambooth/train_dreambooth_lora_sdxl.py"
 )
 BASE_MODEL = "stabilityai/stable-diffusion-xl-base-1.0"  # diffusers format, downloaded to the HF cache
@@ -22,10 +21,14 @@ VAE = "madebyollin/sdxl-vae-fp16-fix"  # stock SDXL VAE overflows in fp16
 
 
 def fetch_trainer(dest: Path) -> Path:
+    """Download the trainer matching the installed diffusers, so script and library agree."""
+    import diffusers
+
+    url = TRAINER_URL.format(version=diffusers.__version__)
     if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
-        print(f"downloading trainer from {TRAINER_URL}")
-        urllib.request.urlretrieve(TRAINER_URL, dest)
+        print(f"downloading trainer from {url}")
+        urllib.request.urlretrieve(url, dest)
     return dest
 
 
@@ -36,7 +39,7 @@ def train_person(person: str, args: argparse.Namespace) -> None:
 
     work_dir = args.work / person
     cmd = [
-        sys.executable, "-m", "accelerate.commands.launch", "--mixed_precision=fp16",
+        sys.executable, "-m", "accelerate.commands.launch", "--num_processes=1", "--mixed_precision=fp16",
         str(fetch_trainer(args.work / "train_dreambooth_lora_sdxl.py")),
         f"--pretrained_model_name_or_path={BASE_MODEL}",
         f"--pretrained_vae_model_name_or_path={VAE}",
