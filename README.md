@@ -41,12 +41,13 @@ GitHub: https://github.com/manikantanandam/ai-wedding-pics (private)
 configs/images/<id>.yaml      one feature-flag file per album image
 source_photos/                hero face refs + raw pose refs
 source_photos/lora_training/  bride/, groom/ — per-person photo sets for LoRA training
-loras/                        trained bride/groom .safetensors (not yet produced)
+loras/                        trained bride/groom .safetensors (not yet produced; gitignored)
 models/manifest.yaml          HF repo/filename/revision/sha256 for each big model (no binaries)
 workflows/                    ComfyUI workflow JSON (not yet produced — see Phase 2 below)
-scripts/                      fetch_models.py, comfy_client.py, run_batch.py
+scripts/                      fetch_models.py, comfy_client.py, run_batch.py,
+                              prep_lora_photos.py, train_lora.py
 notebooks/                    kaggle_bootstrap.ipynb
-outputs/                      generated images + manifest.json (gitignored)
+outputs/                      generated images + manifest.json + lora_data/ (gitignored)
 ```
 
 ## What's been done
@@ -68,6 +69,21 @@ outputs/                      generated images + manifest.json (gitignored)
   draft/final mode handling described above. Logic unit-tested in an isolated
   venv (hash computation + all four pending/approved/changed/needs_rework
   states); not yet run against a live ComfyUI instance.
+- `scripts/prep_lora_photos.py` — run locally. Face-detects each photo in
+  `source_photos/lora_training/<person>/` (insightface `buffalo_l`), writes a
+  1024×1024 head-and-shoulders crop + `photo of sks_<person>` caption to
+  `outputs/lora_data/<person>/`, and skips no-face / multi-face / tiny /
+  blurry / near-duplicate shots, listed in `outputs/lora_data/report.txt`.
+  Syntax-checked only; not yet run on real photos.
+- `scripts/train_lora.py` — wraps the diffusers SDXL DreamBooth-LoRA trainer
+  (pinned v0.31.0), one LoRA per person, fixed 2000 steps (so time doesn't
+  grow with photo count), rank 32, fp16 + 8-bit Adam for 16GB GPUs,
+  checkpoint/resume every 250 steps. Writes `loras/<person>.safetensors`.
+  Syntax-checked only; needs a GPU, so it runs on Kaggle.
+- `notebooks/kaggle_bootstrap.ipynb` section 3b — mounts the LoRA-data
+  Dataset, trains, frees the diffusers SDXL cache, copies LoRAs into ComfyUI.
+- Training photos are in `source_photos/lora_training/{bride,groom}/` (44 + 20)
+  and gitignored.
 - `notebooks/kaggle_bootstrap.ipynb` — clones ComfyUI, installs the InstantID /
   ReActor / Impact-Pack(+Subpack) custom nodes, runs `fetch_models.py`, starts
   ComfyUI, and tunnels it out via `cloudflared` so the UI is reachable in a
@@ -77,10 +93,11 @@ outputs/                      generated images + manifest.json (gitignored)
 
 ## What's pending
 
-- **Your bride/groom photos** — not yet copied into `source_photos/` /
-  `source_photos/lora_training/{bride,groom}/`.
-- **Phase 0 — LoRA training script.** Not written yet. Needs the photos above
-  to be useful; can be stubbed out earlier if wanted.
+- **Hero photos** — `source_photos/bride_face_01.jpg` / `groom_face_01.jpg`
+  (referenced by `configs/images/001.yaml`) not yet added.
+- **Phase 0 — run LoRA prep + training.** Scripts are written but unrun: prep
+  locally, upload `outputs/lora_data/` as a private Kaggle Dataset, train in
+  notebook section 3b.
 - **Phase 2 — the live ComfyUI workflow graph.** Can't be hand-written blind;
   has to be built and tested inside a running ComfyUI session, then exported
   as `workflows/fantasy_scene.json`. This is the next real blocker.
@@ -94,11 +111,11 @@ outputs/                      generated images + manifest.json (gitignored)
 
 ## Next step-by-step actions
 
-1. Copy photos in:
-   - `source_photos/lora_training/bride/` and `.../groom/` — 15–30 clean,
-     varied-angle, well-lit face photos each.
-   - `source_photos/bride_face_01.jpg` / `groom_face_01.jpg` — one hero photo
-     each (already referenced by `configs/images/001.yaml`).
+1. Photos: training sets are in place. Still add
+   `source_photos/bride_face_01.jpg` / `groom_face_01.jpg` — one hero photo
+   each (already referenced by `configs/images/001.yaml`). Then run
+   `pip install -r requirements.txt && python scripts/prep_lora_photos.py`
+   locally and review `outputs/lora_data/report.txt`.
 2. Open a Kaggle notebook, enable **GPU + Internet** in its settings, and
    open/upload `notebooks/kaggle_bootstrap.ipynb` (or just `git clone` this
    repo from inside a fresh notebook).
@@ -113,8 +130,9 @@ outputs/                      generated images + manifest.json (gitignored)
    differ from `Positive Prompt` / `Negative Prompt` / `KSampler` /
    `InstantID Apply` / `FaceDetailer` / `Empty Latent Image` /
    `ReActorFaceSwap`, update `NODE_FIELD_MAP` in `scripts/run_batch.py` to match.
-6. (parallel, once photos are in) Train the bride/groom LoRAs — script still
-   needs to be written; flag when you want that done.
+6. (parallel) Upload `outputs/lora_data/` as a private Kaggle Dataset, attach
+   it, set `LORA_DATA_PATH`, and run notebook section 3b to train the
+   bride/groom LoRAs (~1–1.5h each on a T4).
 7. Run `python scripts/run_batch.py --comfy-url http://127.0.0.1:8188` from
    inside the Kaggle session to generate `configs/images/001.yaml` in draft
    mode, check the result, iterate, then flip it to `mode: final` and
