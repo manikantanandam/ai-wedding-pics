@@ -10,3 +10,4 @@ __pycache__/
 .DS_Store
 source_photos/lora_training/
 Training Faces/
+source_photos/*_face_*.jpg
