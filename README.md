@@ -78,12 +78,17 @@ outputs/                      generated images + manifest.json + lora_data/ (git
   1024×1024 head-and-shoulders crop + `photo of sks_<person>` caption to
   `outputs/lora_data/<person>/`, and skips no-face / multi-face / tiny /
   blurry / near-duplicate shots, listed in `outputs/lora_data/report.txt`.
-  Syntax-checked only; not yet run on real photos.
+  Run locally on the real photos: kept 30 of 44 bride and 15 of 20 groom.
 - `scripts/train_lora.py` — wraps the diffusers SDXL DreamBooth-LoRA trainer
-  (pinned v0.31.0), one LoRA per person, fixed 2000 steps (so time doesn't
-  grow with photo count), rank 32, fp16 + 8-bit Adam for 16GB GPUs,
-  checkpoint/resume every 250 steps. Writes `loras/<person>.safetensors`.
-  Syntax-checked only; needs a GPU, so it runs on Kaggle.
+  (downloaded to match the installed diffusers version), one LoRA per person,
+  fixed step counts (bride 1500, groom 1000; `--steps` overrides) so time
+  doesn't grow with photo count, rank 32, batch 1, fp16 + 8-bit Adam for 16GB
+  GPUs, single process, checkpoint/resume every 250 steps. Stages only the
+  `.jpg` files for the trainer (it ignores the caption `.txt`s and uses one
+  instance prompt). Writes `loras/<person>.safetensors`. Needs a GPU, so it
+  runs on Kaggle (~4s/step on a T4). Gotchas hit there: unpin diffusers
+  (0.31 breaks with new transformers) and `pip uninstall -y torchao` (Kaggle's
+  0.10 breaks peft). Training has started on Kaggle; not yet finished.
 - `notebooks/kaggle_bootstrap.ipynb` section 3b — mounts the LoRA-data
   Dataset, trains, frees the diffusers SDXL cache, copies LoRAs into ComfyUI.
 - Training photos are in `source_photos/lora_training/{bride,groom}/` (44 + 20)
