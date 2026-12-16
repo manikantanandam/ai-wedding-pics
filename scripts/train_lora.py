@@ -11,6 +11,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from convert_lora_to_kohya import convert_file
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TRAINER_URL = (
     "https://raw.githubusercontent.com/huggingface/diffusers/v{version}"
@@ -79,6 +81,7 @@ def train_person(person: str, args: argparse.Namespace) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     final = args.out / f"{person}.safetensors"
     (work_dir / "pytorch_lora_weights.safetensors").replace(final)
+    convert_file(str(final))  # ComfyUI ignores diffusers-format LoRA keys
     print(f"[{person}] saved {final}")
 
 

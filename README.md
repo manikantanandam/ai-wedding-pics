@@ -102,12 +102,24 @@ outputs/                      generated images + manifest.json + lora_data/ (git
 
 ## What's pending
 
-- **LoRA quality check** — `workflows/image_sdxl_simple.json` (SDXL + LoRA,
-  `sks_bride` prompt) is the first test graph; review its output before
-  building the full pipeline.
-- **Phase 2 — the live ComfyUI workflow graph.** Can't be hand-written blind;
-  has to be built and tested inside a running ComfyUI session, then exported
-  as `workflows/fantasy_scene.json`. This is the next real blocker.
+- **Fix the LoRAs on HF (blocker for every new session).** The LoRAs on HF
+  (`nanirocks125/wedding-loras`) are in diffusers key format, which ComfyUI
+  silently ignores ("lora key not loaded"). Run
+  `scripts/convert_lora_to_kohya.py` on both files (writes Kohya keys, no
+  retraining) and re-upload via notebook U7. Verified on Kaggle 2026-12-17:
+  converted LoRAs give a consistent bride face and a reasonably consistent
+  groom; `train_lora.py` now converts automatically after training.
+- **Full workflow tuning** (`workflows/fantasy_scene.json` runs end to end on
+  a T4 in ~95 s at 832x1216, but is untested for quality). Findings from 4
+  variants: without `image_kps` InstantID forces a face-filling close-up of the
+  bride only. Feeding `image_kps` a grey canvas with the hero photo pasted
+  small (~300px at x=110,y=420 on 832x1216) gives a full-body couple shot
+  (best). Lowering InstantID weight (0.5/0.35) or using a wide prompt with
+  InstantID on dropped the groom. No InstantID = good couple composition but
+  tiny faces. Next: add a `Load Pose` node -> `image_kps` (build the canvas in
+  `run_batch.py`), keep weight 0.8 + couple prompt, try more seeds, and use
+  `ReActorFaceSwap Groom` for the groom's identity. Test LoRA names must be
+  the converted files; the committed workflow still says `bride.safetensors`.
 - **Filling in the manifest's `sha256`/`revision` pins** (sources are verified,
   pins are not) and downloading the optional OpenPose model if needed.
 - **Saving a Kaggle Dataset** of the installed environment so later sessions
@@ -118,8 +130,8 @@ outputs/                      generated images + manifest.json + lora_data/ (git
 
 ## Next step-by-step actions
 
-1. Photos and LoRAs: done (hero photos added, bride/groom LoRAs trained).
-   Test them with `workflows/image_sdxl_simple.json` in ComfyUI.
+1. Photos and LoRAs: trained, but convert/re-upload them first (see What's
+   pending), then test with `workflows/image_sdxl_simple.json` in ComfyUI.
 2. Open a Kaggle notebook, enable **GPU + Internet** in its settings, and
    open/upload `notebooks/kaggle_bootstrap.ipynb` (or just `git clone` this
    repo from inside a fresh notebook).
