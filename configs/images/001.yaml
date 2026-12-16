@@ -10,8 +10,8 @@ face_refs:
   groom: "source_photos/groom_face_01.jpg"
 
 loras:
-  bride: "loras/bride_v1.safetensors"
-  groom: "loras/groom_v1.safetensors"
+  bride: "loras/bride.safetensors"
+  groom: "loras/groom.safetensors"
 
 pose_ref: null   # optional: path to a raw photo to drive ControlNet pose
 

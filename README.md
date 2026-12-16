@@ -43,7 +43,7 @@ source_photos/                hero face refs + raw pose refs
 source_photos/lora_training/  bride/, groom/ — per-person photo sets for LoRA training
 loras/                        trained bride/groom .safetensors (trained; gitignored)
 models/manifest.yaml          HF repo/filename/revision/sha256 for each big model (no binaries)
-workflows/                    ComfyUI workflow JSON (image_sdxl_simple.json = SDXL + LoRA test graph; full fantasy_scene.json still pending — see Phase 2)
+workflows/                    ComfyUI workflow JSON (image_sdxl_simple.json = SDXL + LoRA test graph; fantasy_scene.json = full pipeline, hand-written and untested — see Phase 2)
 scripts/                      fetch_models.py, comfy_client.py, run_batch.py,
                               prep_lora_photos.py, train_lora.py
 notebooks/                    kaggle_bootstrap.ipynb

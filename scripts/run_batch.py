@@ -84,8 +84,14 @@ def set_node_input(workflow: dict, title: str, input_name: str, value) -> None:
 
 
 def disable_node(workflow: dict, title: str) -> None:
+    """Bypass a node: rewire its consumers to the node's own image input, then drop it."""
     for node_id, node in list(workflow.items()):
         if node.get("_meta", {}).get("title") == title:
+            passthrough = node["inputs"].get("input_image") or node["inputs"].get("image")
+            for other in workflow.values():
+                for name, value in other["inputs"].items():
+                    if isinstance(value, list) and value[0] == node_id:
+                        other["inputs"][name] = passthrough
             del workflow[node_id]
             return
 
@@ -105,8 +111,10 @@ def build_workflow(config: dict, template: dict) -> dict:
         disable_node(workflow, "FaceDetailer")
         if not config.get("reactor_enabled", True):
             disable_node(workflow, "ReActorFaceSwap")
+            disable_node(workflow, "ReActorFaceSwap Groom")
     elif not config.get("reactor_enabled", True):
         disable_node(workflow, "ReActorFaceSwap")
+        disable_node(workflow, "ReActorFaceSwap Groom")
     return workflow
 
 
