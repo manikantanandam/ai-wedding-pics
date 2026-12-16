@@ -41,9 +41,9 @@ GitHub: https://github.com/manikantanandam/ai-wedding-pics (private)
 configs/images/<id>.yaml      one feature-flag file per album image
 source_photos/                hero face refs + raw pose refs
 source_photos/lora_training/  bride/, groom/ — per-person photo sets for LoRA training
-loras/                        trained bride/groom .safetensors (not yet produced; gitignored)
+loras/                        trained bride/groom .safetensors (trained; gitignored)
 models/manifest.yaml          HF repo/filename/revision/sha256 for each big model (no binaries)
-workflows/                    ComfyUI workflow JSON (not yet produced — see Phase 2 below)
+workflows/                    ComfyUI workflow JSON (image_sdxl_simple.json = SDXL + LoRA test graph; full fantasy_scene.json still pending — see Phase 2)
 scripts/                      fetch_models.py, comfy_client.py, run_batch.py,
                               prep_lora_photos.py, train_lora.py
 notebooks/                    kaggle_bootstrap.ipynb
@@ -88,7 +88,7 @@ outputs/                      generated images + manifest.json + lora_data/ (git
   instance prompt). Writes `loras/<person>.safetensors`. Needs a GPU, so it
   runs on Kaggle (~4s/step on a T4). Gotchas hit there: unpin diffusers
   (0.31 breaks with new transformers) and `pip uninstall -y torchao` (Kaggle's
-  0.10 breaks peft). Training has started on Kaggle; not yet finished.
+  0.10 breaks peft). Training finished; `loras/bride.safetensors` and `loras/groom.safetensors` exist.
 - `notebooks/kaggle_bootstrap.ipynb` section 3b — mounts the LoRA-data
   Dataset, trains, frees the diffusers SDXL cache, copies LoRAs into ComfyUI.
 - Training photos are in `source_photos/lora_training/{bride,groom}/` (44 + 20)
@@ -102,11 +102,9 @@ outputs/                      generated images + manifest.json + lora_data/ (git
 
 ## What's pending
 
-- **Hero photos** — `source_photos/bride_face_01.jpg` / `groom_face_01.jpg`
-  (referenced by `configs/images/001.yaml`) not yet added.
-- **Phase 0 — run LoRA prep + training.** Scripts are written but unrun: prep
-  locally, upload `outputs/lora_data/` as a private Kaggle Dataset, train in
-  notebook section 3b.
+- **LoRA quality check** — `workflows/image_sdxl_simple.json` (SDXL + LoRA,
+  `sks_bride` prompt) is the first test graph; review its output before
+  building the full pipeline.
 - **Phase 2 — the live ComfyUI workflow graph.** Can't be hand-written blind;
   has to be built and tested inside a running ComfyUI session, then exported
   as `workflows/fantasy_scene.json`. This is the next real blocker.
@@ -120,11 +118,8 @@ outputs/                      generated images + manifest.json + lora_data/ (git
 
 ## Next step-by-step actions
 
-1. Photos: training sets are in place. Still add
-   `source_photos/bride_face_01.jpg` / `groom_face_01.jpg` — one hero photo
-   each (already referenced by `configs/images/001.yaml`). Then run
-   `pip install -r requirements.txt && python scripts/prep_lora_photos.py`
-   locally and review `outputs/lora_data/report.txt`.
+1. Photos and LoRAs: done (hero photos added, bride/groom LoRAs trained).
+   Test them with `workflows/image_sdxl_simple.json` in ComfyUI.
 2. Open a Kaggle notebook, enable **GPU + Internet** in its settings, and
    open/upload `notebooks/kaggle_bootstrap.ipynb` (or just `git clone` this
    repo from inside a fresh notebook).
@@ -139,9 +134,7 @@ outputs/                      generated images + manifest.json + lora_data/ (git
    differ from `Positive Prompt` / `Negative Prompt` / `KSampler` /
    `InstantID Apply` / `FaceDetailer` / `Empty Latent Image` /
    `ReActorFaceSwap`, update `NODE_FIELD_MAP` in `scripts/run_batch.py` to match.
-6. (parallel) Upload `outputs/lora_data/` as a private Kaggle Dataset, attach
-   it, set `LORA_DATA_PATH`, and run notebook section 3b to train the
-   bride/groom LoRAs (~1–1.5h each on a T4).
+6. (optional) Retrain a LoRA via notebook section 3b if the test output is weak.
 7. Run `python scripts/run_batch.py --comfy-url http://127.0.0.1:8188` from
    inside the Kaggle session to generate `configs/images/001.yaml` in draft
    mode, check the result, iterate, then flip it to `mode: final` and
