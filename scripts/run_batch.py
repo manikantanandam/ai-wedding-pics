@@ -111,10 +111,10 @@ def build_workflow(config: dict, template: dict) -> dict:
         disable_node(workflow, "FaceDetailer")
         if not config.get("reactor_enabled", True):
             disable_node(workflow, "ReActorFaceSwap")
-            disable_node(workflow, "ReActorFaceSwap Groom")
+            disable_node(workflow, "ReActorFaceSwap Manikanta")
     elif not config.get("reactor_enabled", True):
         disable_node(workflow, "ReActorFaceSwap")
-        disable_node(workflow, "ReActorFaceSwap Groom")
+        disable_node(workflow, "ReActorFaceSwap Manikanta")
     return workflow
 
 

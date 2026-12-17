@@ -9,7 +9,7 @@ research findings, and decisions behind the approach summarized in the top-level
 The user has raw wedding photography footage (no album yet — studios normally reuse Photoshop templates). The goal is to self-build a unique, fantasy/wow-factor album using AI image generation instead of templates, generating images one at a time, each driven by its own config ("feature flags").
 
 Confirmed decisions from discussion:
-- **Face fidelity is non-negotiable** — the actual bride/groom faces must appear, exactly matching, inside generated fantasy scenes (not generic AI art).
+- **Face fidelity is non-negotiable** — the actual lavanya/manikanta faces must appear, exactly matching, inside generated fantasy scenes (not generic AI art).
 - **Compute**: explore multiple free-GPU providers, not just Kaggle (GitHub Actions ruled out for generation — its free runners are CPU-only).
 - **Tooling**: ComfyUI workflows (node-based), not raw diffusers scripts.
 - **Per-image config**: one YAML/JSON file per image holding that image's generation "feature flags."
@@ -49,10 +49,10 @@ Instead:
 - **`scripts/fetch_models.py`** downloads straight from Hugging Face Hub into whichever compute environment is running.
 - **The actual binary store is a Kaggle Dataset** — download once, save as a private Kaggle Dataset (limits generous, on the order of 100GB+; confirm current number on Kaggle's own upload page), attach read-only to every future notebook.
 - **Lightning.ai** gets the same treatment using its own persistent workspace storage, not git.
-- **The one thing worth versioning in git** (optionally via Git LFS) is the small, self-trained bride/groom LoRA `.safetensors` files — irreplaceable without retraining, unlike the redistributable foundation weights.
+- **The one thing worth versioning in git** (optionally via Git LFS) is the small, self-trained lavanya/manikanta LoRA `.safetensors` files — irreplaceable without retraining, unlike the redistributable foundation weights.
 
 ## Build phases
-0. **Train per-person face LoRAs (one-time)** — curate 15–30 clean face photos each for bride/groom, train SDXL LoRAs (e.g. via kohya_ss or a fast-DreamBooth-LoRA script), save into `loras/`.
+0. **Train per-person face LoRAs (one-time)** — curate 15–30 clean face photos each for lavanya/manikanta, train SDXL LoRAs (e.g. via kohya_ss or a fast-DreamBooth-LoRA script), save into `loras/`.
 1. **Scaffold repo** — folder structure, YAML config schema, sample configs.
 2. **Build base ComfyUI workflow** — InstantID + ControlNet + FaceDetailer + ReActor graph, built/tested live in ComfyUI's UI (can't be hand-authored blind), exported as JSON into `workflows/`.
 3. **Config→workflow script** (`scripts/run_batch.py`) — reads configs, checks `outputs/manifest.json` (hash + status) to skip done work, patches the workflow JSON's node inputs, submits via ComfyUI's HTTP API, polls, pulls output, updates manifest immediately.

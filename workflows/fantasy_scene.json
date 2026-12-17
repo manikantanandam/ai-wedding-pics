@@ -10,7 +10,7 @@
   },
   "2": {
     "inputs": {
-      "lora_name": "bride.safetensors",
+      "lora_name": "lavanya.safetensors",
       "strength_model": 0.8,
       "model": [
         "1",
@@ -19,12 +19,12 @@
     },
     "class_type": "LoraLoaderModelOnly",
     "_meta": {
-      "title": "Load LoRA Bride"
+      "title": "Load LoRA Lavanya"
     }
   },
   "3": {
     "inputs": {
-      "lora_name": "groom.safetensors",
+      "lora_name": "manikanta.safetensors",
       "strength_model": 0.8,
       "model": [
         "2",
@@ -33,7 +33,7 @@
     },
     "class_type": "LoraLoaderModelOnly",
     "_meta": {
-      "title": "Load LoRA Groom"
+      "title": "Load LoRA Manikanta"
     }
   },
   "4": {
@@ -64,20 +64,20 @@
   },
   "6": {
     "inputs": {
-      "image": "bride_face_01.jpg"
+      "image": "lavanya_face_01.jpg"
     },
     "class_type": "LoadImage",
     "_meta": {
-      "title": "Load Bride Face"
+      "title": "Load Lavanya Face"
     }
   },
   "7": {
     "inputs": {
-      "image": "groom_face_01.jpg"
+      "image": "manikanta_face_01.jpg"
     },
     "class_type": "LoadImage",
     "_meta": {
-      "title": "Load Groom Face"
+      "title": "Load Manikanta Face"
     }
   },
   "8": {
@@ -254,7 +254,7 @@
     },
     "class_type": "ReActorFaceSwap",
     "_meta": {
-      "title": "ReActorFaceSwap Groom"
+      "title": "ReActorFaceSwap Manikanta"
     }
   },
   "17": {

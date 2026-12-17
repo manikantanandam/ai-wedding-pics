@@ -6,12 +6,12 @@ negative_prompt: "deformed, extra limbs, blurry face, bad anatomy"
 base_checkpoint: "sdxl_base_1.0"
 
 face_refs:
-  bride: "source_photos/bride_face_01.jpg"
-  groom: "source_photos/groom_face_01.jpg"
+  lavanya: "source_photos/lavanya_face_01.jpg"
+  manikanta: "source_photos/manikanta_face_01.jpg"
 
 loras:
-  bride: "loras/bride.safetensors"
-  groom: "loras/groom.safetensors"
+  lavanya: "loras/lavanya.safetensors"
+  manikanta: "loras/manikanta.safetensors"
 
 pose_ref: null   # optional: path to a raw photo to drive ControlNet pose
 

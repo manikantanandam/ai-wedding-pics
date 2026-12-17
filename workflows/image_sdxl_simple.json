@@ -120,7 +120,7 @@
   },
   "17": {
     "inputs": {
-      "lora_name": "bride.safetensors",
+      "lora_name": "lavanya.safetensors",
       "strength_model": 1,
       "model": [
         "15",

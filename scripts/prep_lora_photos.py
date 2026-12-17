@@ -89,7 +89,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--src", type=Path, default=REPO_ROOT / "source_photos" / "lora_training")
     ap.add_argument("--dst", type=Path, default=REPO_ROOT / "outputs" / "lora_data")
-    ap.add_argument("--people", nargs="+", default=["bride", "groom"])
+    ap.add_argument("--people", nargs="+", default=["lavanya", "manikanta"])
     args = ap.parse_args()
 
     app = FaceAnalysis(name="buffalo_l", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])

@@ -20,7 +20,7 @@ TRAINER_URL = (
 )
 BASE_MODEL = "stabilityai/stable-diffusion-xl-base-1.0"  # diffusers format, downloaded to the HF cache
 VAE = "madebyollin/sdxl-vae-fp16-fix"  # stock SDXL VAE overflows in fp16
-DEFAULT_STEPS = {"bride": 1500, "groom": 1000}  # ~4s/step on a T4; groom has fewer photos
+DEFAULT_STEPS = {"lavanya": 1500, "manikanta": 1000}  # ~4s/step on a T4; manikanta has fewer photos
 FALLBACK_STEPS = 1500
 
 
@@ -87,7 +87,7 @@ def train_person(person: str, args: argparse.Namespace) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--people", nargs="+", default=["bride", "groom"])
+    ap.add_argument("--people", nargs="+", default=["lavanya", "manikanta"])
     ap.add_argument("--data", type=Path, default=REPO_ROOT / "outputs" / "lora_data")
     ap.add_argument("--work", type=Path, default=REPO_ROOT / "outputs" / "lora_runs",
                     help="checkpoints and the downloaded trainer script")

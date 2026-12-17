@@ -2,7 +2,7 @@
 
 Self-built AI image generation for a wedding album, instead of a studio reusing
 Photoshop templates. Every album image is generated individually from its own
-config, with the actual bride/groom faces exactly matched into fantasy/stylized
+config, with the actual lavanya/manikanta faces exactly matched into fantasy/stylized
 scenes — not generic AI art.
 
 Full design rationale, research findings, and operational gotchas live in
@@ -40,8 +40,8 @@ GitHub: https://github.com/manikantanandam/ai-wedding-pics (private)
 ```
 configs/images/<id>.yaml      one feature-flag file per album image
 source_photos/                hero face refs + raw pose refs
-source_photos/lora_training/  bride/, groom/ — per-person photo sets for LoRA training
-loras/                        trained bride/groom .safetensors (trained; gitignored)
+source_photos/lora_training/  lavanya/, manikanta/ — per-person photo sets for LoRA training
+loras/                        trained lavanya/manikanta .safetensors (trained; gitignored)
 models/manifest.yaml          HF repo/filename/revision/sha256 for each big model (no binaries)
 workflows/                    ComfyUI workflow JSON (image_sdxl_simple.json = SDXL + LoRA test graph; fantasy_scene.json = full pipeline, hand-written and untested — see Phase 2)
 scripts/                      fetch_models.py, comfy_client.py, run_batch.py,
@@ -78,20 +78,20 @@ outputs/                      generated images + manifest.json + lora_data/ (git
   1024×1024 head-and-shoulders crop + `photo of sks_<person>` caption to
   `outputs/lora_data/<person>/`, and skips no-face / multi-face / tiny /
   blurry / near-duplicate shots, listed in `outputs/lora_data/report.txt`.
-  Run locally on the real photos: kept 30 of 44 bride and 15 of 20 groom.
+  Run locally on the real photos: kept 30 of 44 lavanya and 15 of 20 manikanta.
 - `scripts/train_lora.py` — wraps the diffusers SDXL DreamBooth-LoRA trainer
   (downloaded to match the installed diffusers version), one LoRA per person,
-  fixed step counts (bride 1500, groom 1000; `--steps` overrides) so time
+  fixed step counts (lavanya 1500, manikanta 1000; `--steps` overrides) so time
   doesn't grow with photo count, rank 32, batch 1, fp16 + 8-bit Adam for 16GB
   GPUs, single process, checkpoint/resume every 250 steps. Stages only the
   `.jpg` files for the trainer (it ignores the caption `.txt`s and uses one
   instance prompt). Writes `loras/<person>.safetensors`. Needs a GPU, so it
   runs on Kaggle (~4s/step on a T4). Gotchas hit there: unpin diffusers
   (0.31 breaks with new transformers) and `pip uninstall -y torchao` (Kaggle's
-  0.10 breaks peft). Training finished; `loras/bride.safetensors` and `loras/groom.safetensors` exist.
+  0.10 breaks peft). Training finished; `loras/lavanya.safetensors` and `loras/manikanta.safetensors` exist.
 - `notebooks/kaggle_bootstrap.ipynb` section 3b — mounts the LoRA-data
   Dataset, trains, frees the diffusers SDXL cache, copies LoRAs into ComfyUI.
-- Training photos are in `source_photos/lora_training/{bride,groom}/` (44 + 20)
+- Training photos are in `source_photos/lora_training/{lavanya,manikanta}/` (44 + 20)
   and gitignored.
 - `notebooks/kaggle_bootstrap.ipynb` — clones ComfyUI, installs the InstantID /
   ReActor / Impact-Pack(+Subpack) custom nodes, runs `fetch_models.py`, starts
@@ -107,19 +107,19 @@ outputs/                      generated images + manifest.json + lora_data/ (git
   silently ignores ("lora key not loaded"). Run
   `scripts/convert_lora_to_kohya.py` on both files (writes Kohya keys, no
   retraining) and re-upload via notebook U7. Verified on Kaggle 2026-12-17:
-  converted LoRAs give a consistent bride face and a reasonably consistent
-  groom; `train_lora.py` now converts automatically after training.
+  converted LoRAs give a consistent lavanya face and a reasonably consistent
+  manikanta; `train_lora.py` now converts automatically after training.
 - **Full workflow tuning** (`workflows/fantasy_scene.json` runs end to end on
   a T4 in ~95 s at 832x1216, but is untested for quality). Findings from 4
   variants: without `image_kps` InstantID forces a face-filling close-up of the
-  bride only. Feeding `image_kps` a grey canvas with the hero photo pasted
+  lavanya only. Feeding `image_kps` a grey canvas with the hero photo pasted
   small (~300px at x=110,y=420 on 832x1216) gives a full-body couple shot
   (best). Lowering InstantID weight (0.5/0.35) or using a wide prompt with
-  InstantID on dropped the groom. No InstantID = good couple composition but
+  InstantID on dropped the manikanta. No InstantID = good couple composition but
   tiny faces. Next: add a `Load Pose` node -> `image_kps` (build the canvas in
   `run_batch.py`), keep weight 0.8 + couple prompt, try more seeds, and use
-  `ReActorFaceSwap Groom` for the groom's identity. Test LoRA names must be
-  the converted files; the committed workflow still says `bride.safetensors`.
+  `ReActorFaceSwap Manikanta` for the manikanta's identity. Test LoRA names must be
+  the converted files; the committed workflow still says `lavanya.safetensors`.
 - **Filling in the manifest's `sha256`/`revision` pins** (sources are verified,
   pins are not) and downloading the optional OpenPose model if needed.
 - **Saving a Kaggle Dataset** of the installed environment so later sessions
